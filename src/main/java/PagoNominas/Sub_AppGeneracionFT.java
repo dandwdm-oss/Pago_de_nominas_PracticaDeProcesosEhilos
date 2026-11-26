@@ -4,6 +4,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
 
 public class Sub_AppGeneracionFT {
     public static void main(String[] args) {
@@ -16,7 +17,7 @@ public class Sub_AppGeneracionFT {
         //Esperar aleatoriaente entre (1-5 seg)
 
         try {
-            Thread.sleep((random.nextInt(5)+1)*1000);
+            Thread.sleep(ThreadLocalRandom.current().nextInt(1,6)* 1000L);
 
         } catch (InterruptedException e) {
             throw new RuntimeException(e);

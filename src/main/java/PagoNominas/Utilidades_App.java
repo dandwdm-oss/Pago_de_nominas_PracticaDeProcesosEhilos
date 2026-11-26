@@ -1,6 +1,7 @@
 package PagoNominas;
 
-import java.io.BufferedReader;
+import java.io.*;
+import java.util.Locale;
 import java.util.Random;
 
 public class Utilidades_App {
@@ -39,8 +40,22 @@ public class Utilidades_App {
 
     }
 
-    public static void crearFichero(){
+    public static void crearFichero(String ruta) {
+
+        String numCuenta = Utilidades_App.generarCuentaEmp();
+        float importe = Utilidades_App.generarImporte();
+
+        try (BufferedWriter bw = new BufferedWriter(new FileWriter(ruta, true))) {
+
+            bw.write(numCuenta + ";" + String.format(Locale.US, "%.2f", importe));
+            bw.newLine();
+
+        } catch (IOException e) {
+            throw new RuntimeException("Error al escribir en " + ruta, e);
+        }
+    }
 
 
     }
-}
+
+
