@@ -9,6 +9,12 @@ import java.util.concurrent.ThreadLocalRandom;
 public class Sub_AppGeneracionFT {
     public static void main(String[] args) {
 
+        int numero = Integer.parseInt(args[0]);
+        String nombre = args[1];
+        String ruta = args[2];
+
+        String rutaCompleta = ruta + nombre;
+
 
 
         Random random = new Random();
@@ -40,17 +46,7 @@ public class Sub_AppGeneracionFT {
         //Si el numero generado es >= 31, el fichero se creo correctamente continua con la ejecución
         else{
 
-            try(BufferedReader br = new BufferedReader(new InputStreamReader(System.in))) {
-
-                String rutaFichero = br.readLine();
-
-                String nombre = br.readLine();
-
-                int numeroTransacciones = Integer.parseInt(br.readLine().trim());
-
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
+          Utilidades_App.crearFichero(rutaCompleta,numero);
 
 
             System.out.println("Fichero creado correctamente");
