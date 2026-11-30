@@ -42,20 +42,25 @@ public class Utilidades_App {
 
     public static void crearFichero(String ruta, int numTransacciones) {
 
-        String numCuenta = Utilidades_App.generarCuentaEmp();
-        float importe = Utilidades_App.generarImporte();
 
-        for (int i = 0; i <= numTransacciones; i++) {
+
+
             try (BufferedWriter bw = new BufferedWriter(new FileWriter(ruta, true))) {
+                for (int i = 0; i < numTransacciones; i++) {
 
-                bw.write(numCuenta + ";" + String.format(Locale.US, "%.2f", importe));
-                bw.newLine();
+                    String numCuenta = Utilidades_App.generarCuentaEmp();
+                    float importe = Utilidades_App.generarImporte();
+
+                    bw.write(numCuenta + ";" + String.format(Locale.US, "%.2f", importe));
+                    bw.newLine();
+
+                }
 
             } catch (IOException e) {
                 throw new RuntimeException("Error al escribir en " + ruta, e);
             }
 
-        }
+
     }
 
 
