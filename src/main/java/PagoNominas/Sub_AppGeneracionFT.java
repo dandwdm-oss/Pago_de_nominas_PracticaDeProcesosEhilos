@@ -18,21 +18,19 @@ public class Sub_AppGeneracionFT {
         System.out.println("Ruta del fichero: " + rutaCompleta);
 
 
-
         Random random = new Random();
 
 
         //Esperar aleatoriaente entre (1-5 seg)
 
         try {
-            Thread.sleep(ThreadLocalRandom.current().nextInt(1,6)* 1000L);
+            Thread.sleep(ThreadLocalRandom.current().nextInt(1, 6) * 1000L);
 
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
         }
 
         //Generar un numero aleatirio entre (1-100)
-
 
 
         int numError = random.nextInt(100) + 1;
@@ -46,17 +44,18 @@ public class Sub_AppGeneracionFT {
 
         }
         //Si el numero generado es >= 31, el fichero se creo correctamente continua con la ejecución
-        else{
+        else {
 
 
+            Utilidades_App.crearFicheroBloqueo();
 
-          Utilidades_App.crearFichero(rutaCompleta,numeroTransacciones);
+
+            Utilidades_App.crearFichero(rutaCompleta, numeroTransacciones);
 
 
             System.out.println("Fichero creado correctamente");
 
-         System.exit(0);
-
+            System.exit(0);
 
 
         }

@@ -4,11 +4,11 @@ import java.io.IOException;
 import java.util.List;
 
 public class Principal {
-    public static void main(String[] args){
+    public static void main(String[] args) {
 
         List<String> comando = List.of(
                 "java", "-cp", System.getProperty("java.class.path"),
-                Sub_AppGeneracionFT.class.getName(), "7", "trasferencias.txt","C:\\Users\\daniel\\IdeaProjects\\Pago_de_nominas_PracticaDeProcesosEhilos\\src\\main\\java\\ficheros"
+                Sub_AppGeneracionFT.class.getName(), "7", "trasferencias.txt", "C:\\Users\\daniel\\IdeaProjects\\Pago_de_nominas_PracticaDeProcesosEhilos\\src\\main\\java\\ficheros"
         );
 
         ProcessBuilder pb = new ProcessBuilder(comando);

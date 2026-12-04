@@ -43,23 +43,32 @@ public class Utilidades_App {
     public static void crearFichero(String ruta, int numTransacciones) {
 
 
+        try (BufferedWriter bw = new BufferedWriter(new FileWriter(ruta, true))) {
+            for (int i = 0; i < numTransacciones; i++) {
 
+                String numCuenta = Utilidades_App.generarCuentaEmp();
+                float importe = Utilidades_App.generarImporte();
 
-            try (BufferedWriter bw = new BufferedWriter(new FileWriter(ruta, true))) {
-                for (int i = 0; i < numTransacciones; i++) {
+                bw.write(numCuenta + ";" + String.format(Locale.US, "%.2f", importe));
+                bw.newLine();
 
-                    String numCuenta = Utilidades_App.generarCuentaEmp();
-                    float importe = Utilidades_App.generarImporte();
-
-                    bw.write(numCuenta + ";" + String.format(Locale.US, "%.2f", importe));
-                    bw.newLine();
-
-                }
-
-            } catch (IOException e) {
-                throw new RuntimeException("Error al escribir en " + ruta, e);
             }
 
+        } catch (IOException e) {
+            throw new RuntimeException("Error al escribir en " + ruta, e);
+        }
+
+
+    }
+
+    public static void crearFicheroBloqueo() {
+
+        File bloqueo = new File("C:\\ficheros", "transferencias.lock");
+        try {
+            bloqueo.createNewFile();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
 
     }
 
