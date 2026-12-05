@@ -1,8 +1,13 @@
 package PagoNominas;
 
 import java.io.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Random;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Future;
 
 public class Utilidades_App {
 
@@ -69,6 +74,67 @@ public class Utilidades_App {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+
+    }
+
+    public static void procesarFichero(File fichero, int numTranferencias, int numHilos, ExecutorService executorService){
+
+        if (numHilos <=0){
+            System.err.println("Debe haber al menos un hilo");
+            System.exit(3);
+        }
+
+        List<String> trasferencias = new ArrayList<>();
+
+        try(BufferedReader lect = new BufferedReader(new FileReader(fichero))) {
+
+            String linea;
+
+            while((linea=lect.readLine())!=null){
+
+                trasferencias.add(linea);
+
+            }
+
+            if (trasferencias.size()!=numTranferencias){
+                System.err.println("Se esperaban " + numTranferencias + " trasferencias y se han leido "+ trasferencias.size());
+                System.exit(4);
+            }
+
+            DirectorDeProcesamiento directorDeProcesamiento = new DirectorDeProcesamiento(trasferencias);
+
+            List<Future<?>> tareas = new ArrayList<>();
+
+            for (int i = 0; i < numHilos; i++) {
+                // Enviamos un trabajador al grupo de hilos que creó el main.
+                Future<?> tarea = executorService.submit(new Trabajador(directorDeProcesamiento));
+                tareas.add(tarea);
+            }
+
+           // Todos los trabajadores están enviados. Ahora esperamos a que terminen.
+            for (Future<?> tarea : tareas) {
+                try {
+                    tarea.get();
+                } catch (ExecutionException e) {
+                    throw new IOException("Error al procesar " + fichero.getName(), e.getCause());
+                }
+            }
+
+
+
+        } catch (FileNotFoundException e) {
+            throw new RuntimeException(e);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+
+    }
+
+    public static void analizarYclasificar(String transferencia){
+
+
 
     }
 

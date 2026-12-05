@@ -1,9 +1,11 @@
 package PagoNominas;
 
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.IOException;
-import java.io.InputStreamReader;
+import java.io.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Executor;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class SubApProcFT {
     public static void main(String[] args) {
@@ -19,15 +21,23 @@ public class SubApProcFT {
 
             File bloqueo = new File(ruta, "transferencias.lock");
 
+            try (ExecutorService executorService = Executors.newFixedThreadPool(numHilos)) {
+
+
             while (!Thread.currentThread().isInterrupted()) {
                 if (transferencias.isFile() && !bloqueo.exists()) {
                     //Fichero listo
+
+                    Utilidades_App.procesarFichero(transferencias, numTrasnferencias, numHilos,executorService);
+
 
 
                 }
 
                 Thread.sleep(1000);
             }
+
+        }
 
 
         } catch (IOException e) {
