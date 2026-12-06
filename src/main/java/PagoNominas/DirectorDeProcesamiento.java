@@ -1,23 +1,27 @@
 package PagoNominas;
 
+import java.io.*;
+import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.List;
 
 public class DirectorDeProcesamiento {
 
     // Lista que ya has rellenado al leer el fichero.
     // Una vez que arranquen los hilos, la lista debe permanecer sin cambios.
-    private final List<String> transferencias;
+    private  List<String> transferencias;
+    private BigDecimal saldoCuentaEmp;
 
     // Posición de la próxima transferencia que vamos a entregar.
     // Empieza en 0 porque es la primera posición de una lista en Java.
     private int siguienteIndice = 0;
 
-    public DirectorDeProcesamiento(List<String> transferencias) {
-        // Guardamos la lista recibida para poder consultarla en obtenerSiguiente().
-        // "this.transferencias" es el atributo de este coordinador.
+    public DirectorDeProcesamiento(List<String> transferencias, BigDecimal saldoCuentaEmp) {
         this.transferencias = transferencias;
+        this.saldoCuentaEmp = saldoCuentaEmp;
     }
-
     // Cada trabajador llama a este método cuando está listo para otra transferencia.
     // "synchronized" permite que solo un hilo a la vez ejecute este método
     // sobre el mismo coordinador. Los demás esperan su turno para entrar.
@@ -41,6 +45,24 @@ public class DirectorDeProcesamiento {
         // Entregamos la transferencia. Al salir del método se libera el bloqueo
         // y otro hilo puede entrar, aunque el primero siga clasificando la suya.
         return transferencia;
+    }
+
+    public synchronized boolean intentarPagar(BigDecimal importe) {
+        if (saldoCuentaEmp.compareTo(importe) < 0) {
+            return false;
+        }
+
+        saldoCuentaEmp = saldoCuentaEmp.subtract(importe);
+        return true;
+    }
+
+    public synchronized void escribirTransferencia(File destino, String transferencia) {
+        try (BufferedWriter escritor = new BufferedWriter(new FileWriter(destino, true))) {
+            escritor.write(transferencia);
+            escritor.newLine();
+        } catch (IOException e) {
+            throw new UncheckedIOException("Error al escribir en " + destino, e);
+        }
     }
 }
 

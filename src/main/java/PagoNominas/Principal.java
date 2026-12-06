@@ -1,31 +1,48 @@
 package PagoNominas;
 
 import java.io.IOException;
+import java.io.PrintWriter;
 import java.util.List;
 
 public class Principal {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws IOException, InterruptedException {
+        String ruta = "C:\\Users\\daniel\\IdeaProjects\\Pago_de_nominas_PracticaDeProcesosEhilos\\src\\main\\java\\ficheros";
+        String nombre = "trasferencias.txt";
+        String cantidad = "7";
+        int numHilos = 3;
+        String classpath = System.getProperty("java.class.path");
 
-        List<String> comando = List.of(
-                "java", "-cp", System.getProperty("java.class.path"),
-                Sub_AppGeneracionFT.class.getName(), "7", "trasferencias.txt", "C:\\Users\\daniel\\IdeaProjects\\Pago_de_nominas_PracticaDeProcesosEhilos\\src\\main\\java\\ficheros"
+        List<String> comandoGenerador = List.of(
+                "java", "-cp", classpath,
+                Sub_AppGeneracionFT.class.getName(), cantidad, nombre, ruta
         );
 
-        ProcessBuilder pb = new ProcessBuilder(comando);
-        pb.inheritIO();
+        List<String> comandoProcesador = List.of(
+                "java", "-cp", classpath,
+                SubApProcFT.class.getName()
+        );
 
-        try {
+        ProcessBuilder pbGenerador = new ProcessBuilder(comandoGenerador);
+        pbGenerador.redirectOutput(ProcessBuilder.Redirect.DISCARD);
+        pbGenerador.redirectError(ProcessBuilder.Redirect.INHERIT);
 
-            Process proceso = pb.start();
-            int codigoSalida = proceso.waitFor();
-            System.out.println("Código de salida del subproceso: " + codigoSalida);
-        } catch (IOException e) {
-            throw new RuntimeException("No se pudo iniciar el subproceso", e);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            System.err.println("Se ha interrumpido la espera del subproceso.");
+        ProcessBuilder pbProcesador = new ProcessBuilder(comandoProcesador);
+        pbProcesador.redirectOutput(ProcessBuilder.Redirect.INHERIT);
+        pbProcesador.redirectError(ProcessBuilder.Redirect.INHERIT);
+
+        Process generador = pbGenerador.start();
+        if (generador.waitFor() != 0) {
+            return;
         }
 
+        Process procesador = pbProcesador.start();
+        try (PrintWriter entrada = new PrintWriter(procesador.getOutputStream(), true)) {
+            entrada.println(ruta);
+            entrada.println(nombre);
+            entrada.println(cantidad);
+            entrada.println(numHilos);
+        }
 
+        procesador.waitFor();
     }
 }

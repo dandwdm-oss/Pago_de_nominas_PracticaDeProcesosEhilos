@@ -1,6 +1,8 @@
 package PagoNominas;
 
 import java.io.*;
+import java.math.BigDecimal;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -66,18 +68,28 @@ public class Utilidades_App {
 
     }
 
-    public static void crearFicheroBloqueo() {
+    public static void crearFicheroBloqueo(String ruta) {
+        File carpeta = new File(ruta);
+        File bloqueo = new File(carpeta, "transferencias.lock");
 
-        File bloqueo = new File("C:\\ficheros", "transferencias.lock");
         try {
+            Files.createDirectories(carpeta.toPath());
             bloqueo.createNewFile();
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            throw new RuntimeException("Error al crear el bloqueo en " + bloqueo, e);
         }
+    }
+    public static void borrarFicheroBloqueo(String ruta) {
+        File bloqueo = new File(ruta, "transferencias.lock");
 
+        try {
+            Files.deleteIfExists(bloqueo.toPath());
+        } catch (IOException e) {
+            throw new RuntimeException("Error al borrar el bloqueo: " + bloqueo, e);
+        }
     }
 
-    public static void procesarFichero(File fichero, int numTranferencias, int numHilos, ExecutorService executorService){
+    public static void procesarFichero(File fichero, int numTranferencias, int numHilos, ExecutorService executorService, BigDecimal saldoCuentaEmp){
 
         if (numHilos <=0){
             System.err.println("Debe haber al menos un hilo");
@@ -101,13 +113,20 @@ public class Utilidades_App {
                 System.exit(4);
             }
 
-            DirectorDeProcesamiento directorDeProcesamiento = new DirectorDeProcesamiento(trasferencias);
+            DirectorDeProcesamiento directorDeProcesamiento = new DirectorDeProcesamiento(trasferencias,saldoCuentaEmp);
+
+            File carpeta = fichero.getAbsoluteFile().getParentFile();
+            File rutaInternas = new File(carpeta, "internas.txt");
+            File rutaExternas = new File(carpeta, "externas.txt");
+            File rutaSinSaldo = new File(carpeta, "sinSaldo.txt");
+
+
 
             List<Future<?>> tareas = new ArrayList<>();
 
             for (int i = 0; i < numHilos; i++) {
                 // Enviamos un trabajador al grupo de hilos que creó el main.
-                Future<?> tarea = executorService.submit(new Trabajador(directorDeProcesamiento));
+                Future<?> tarea = executorService.submit(new Trabajador(directorDeProcesamiento,rutaInternas,rutaExternas,rutaSinSaldo));
                 tareas.add(tarea);
             }
 
@@ -132,13 +151,13 @@ public class Utilidades_App {
 
     }
 
-    public static void analizarYclasificar(String transferencia){
+
 
 
 
     }
 
 
-}
+
 
 

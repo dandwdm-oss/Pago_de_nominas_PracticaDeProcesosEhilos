@@ -47,13 +47,15 @@ public class Sub_AppGeneracionFT {
         else {
 
 
-            Utilidades_App.crearFicheroBloqueo();
+            Utilidades_App.crearFicheroBloqueo(ruta);
 
 
             Utilidades_App.crearFichero(rutaCompleta, numeroTransacciones);
 
 
             System.out.println("Fichero creado correctamente");
+
+            Utilidades_App.borrarFicheroBloqueo(ruta);
 
             System.exit(0);
 
