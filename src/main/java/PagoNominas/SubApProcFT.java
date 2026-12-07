@@ -9,7 +9,18 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadLocalRandom;
 
+/**
+ * Proceso secundario que espera el fichero de transferencias, lo procesa con trabajadores y archiva
+ * el lote terminado. Recibe por argumentos la ruta, el nombre, la cantidad esperada y el número de
+ * hilos; escribe el informe por consola y mueve el fichero procesado al directorio de archivo.
+ */
 public class SubApProcFT {
+    /**
+     * Valida la configuración, inicializa el procesador y espera lotes de transferencias.
+     * No devuelve un valor.
+     *
+     * @param args argumentos en el orden: ruta, nombre del fichero, cantidad y número de hilos
+     */
     public static void main(String[] args) {
 
         if (args.length != 4) {
@@ -26,6 +37,7 @@ public class SubApProcFT {
             System.err.println("La cantidad de transferencias y de hilos debe ser positiva.");
             System.exit(1);
         }
+            // El saldo aleatorio está expresado en centavos y se escala según el tamaño del lote.
             BigDecimal saldoCuentaEmp = BigDecimal.valueOf(ThreadLocalRandom.current().nextInt(150000,270001),2).multiply(BigDecimal.valueOf(numTransferencias));
 
             File transferencias = new File(ruta, nombre);
@@ -37,6 +49,7 @@ public class SubApProcFT {
                 System.out.println("PROCESADOR_LISTO");
 
             while (!Thread.currentThread().isInterrupted()) {
+                // El bloqueo indica que el generador aún está escribiendo; se procesa solo el fichero completo.
                 if (transferencias.isFile() && !bloqueo.exists()) {
                     //Fichero listo
 

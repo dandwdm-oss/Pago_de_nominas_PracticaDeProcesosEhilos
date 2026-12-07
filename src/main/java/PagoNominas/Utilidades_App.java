@@ -11,10 +11,20 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
 
+/**
+ * Agrupa operaciones estáticas de generación, gestión de ficheros y procesamiento de transferencias.
+ * Recibe rutas, cantidades, datos del lote y recursos de ejecución como parámetros; produce los
+ * ficheros de entrada/salida y el informe agregado del trabajo realizado.
+ */
 public class Utilidades_App {
 
     private static final Random RANDOM = new Random();
 
+    /**
+     * Genera un número de cuenta ficticio cuyo primer dígito identifica su categoría.
+     *
+     * @return cuenta aleatoria como cadena, comenzando por 1 o 2
+     */
     public static String generarCuentaEmp() {
 
         String cuentaEmp = "";
@@ -24,7 +34,7 @@ public class Utilidades_App {
         ;
         int numeroUnoDos = RANDOM.nextInt(2) + 1;
 
-        // generar 8 digitos siguientenes entre 10000000-99999999
+        // Añade un número aleatorio en el intervalo [10 000 000, 910 000 000) al prefijo de categoría.
 
         long numeroCuenta = RANDOM.nextLong(900000000) + 10000000;
 
@@ -35,10 +45,15 @@ public class Utilidades_App {
 
     }
 
+    /**
+     * Genera un importe ficticio con dos decimales dentro del intervalo de 1 500,00 a 3 000,00.
+     *
+     * @return importe aleatorio expresado como {@code float}
+     */
     public static float generarImporte() {
 
 
-        // Crea un n umero entero entre 150000 y 300000 posteriomente divide entre 100 y mueve dos posiciones la coma hacia la izquierda.
+        // El entero de centavos entre 150 000 y 300 000 se divide entre 100 para obtener el importe.
 
         float importe = (150000 + RANDOM.nextInt(150001)) / 100f;
 
@@ -47,6 +62,14 @@ public class Utilidades_App {
 
     }
 
+    /**
+     * Crea o reemplaza un fichero con el número solicitado de transferencias ficticias.
+     * Cada línea contiene una cuenta y un importe separados por punto y coma.
+     * No devuelve un valor.
+     *
+     * @param ruta ruta completa del fichero que se escribirá
+     * @param numTransacciones cantidad de líneas que se generarán
+     */
     public static void crearFichero(String ruta, int numTransacciones) {
 
 
@@ -56,6 +79,7 @@ public class Utilidades_App {
                 String numCuenta = Utilidades_App.generarCuentaEmp();
                 float importe = Utilidades_App.generarImporte();
 
+                // Locale.US fija el punto decimal para que el formato no dependa de la región del sistema.
                 bw.write(numCuenta + ";" + String.format(Locale.US, "%.2f", importe));
                 bw.newLine();
 
@@ -68,6 +92,12 @@ public class Utilidades_App {
 
     }
 
+    /**
+     * Crea el directorio indicado si hace falta y crea de forma exclusiva el fichero de bloqueo.
+     * No devuelve un valor.
+     *
+     * @param ruta directorio donde se creará {@code transferencias.lock}
+     */
     public static void crearFicheroBloqueo(String ruta) {
         File carpeta = new File(ruta);
         File bloqueo = new File(carpeta, "transferencias.lock");
@@ -85,6 +115,12 @@ public class Utilidades_App {
         }
     }
 
+    /**
+     * Elimina el fichero de bloqueo del directorio indicado si existe.
+     * No devuelve un valor.
+     *
+     * @param ruta directorio que contiene {@code transferencias.lock}
+     */
     public static void borrarFicheroBloqueo(String ruta) {
         File bloqueo = new File(ruta, "transferencias.lock");
 
@@ -93,6 +129,17 @@ public class Utilidades_App {
         }
     }
 
+    /**
+     * Lee y valida un lote, lo reparte entre trabajadores y espera a que todas las tareas terminen.
+     * Al finalizar, imprime los resultados individuales y el total del lote.
+     * No devuelve un valor.
+     *
+     * @param fichero fichero de entrada con las transferencias
+     * @param numTranferencias cantidad de líneas esperada en el fichero
+     * @param numHilos cantidad de trabajadores que se enviarán al ejecutor
+     * @param executorService ejecutor de hilos que realiza las tareas
+     * @param saldoCuentaEmp saldo compartido disponible para pagar transferencias
+     */
     public static void procesarFichero(File fichero, int numTranferencias, int numHilos, ExecutorService executorService, BigDecimal saldoCuentaEmp){
 
         if (numHilos <=0){
@@ -117,6 +164,7 @@ public class Utilidades_App {
                 System.exit(4);
             }
 
+            // La lista queda completa antes de arrancar los trabajadores, que la consumen en paralelo.
             DirectorDeProcesamiento directorDeProcesamiento = new DirectorDeProcesamiento(trasferencias,saldoCuentaEmp);
 
             File carpeta = fichero.getAbsoluteFile().getParentFile();
@@ -139,6 +187,7 @@ public class Utilidades_App {
                 tareas.add(tarea);
             }
 
+            // get() espera a cada tarea y permite propagar aquí los fallos ocurridos dentro de un trabajador.
             for (Future<?> tarea : tareas) {
                 try {
                     tarea.get();
@@ -159,6 +208,12 @@ public class Utilidades_App {
 
     }
 
+    /**
+     * Imprime las estadísticas de cada trabajador y acumula las cifras globales del lote.
+     * No devuelve un valor.
+     *
+     * @param trabajadores tareas completadas cuyos contadores se incluirán en el informe
+     */
     private static void mostrarInforme(List<Trabajador> trabajadores) {
         int internas = 0;
         int externas = 0;
