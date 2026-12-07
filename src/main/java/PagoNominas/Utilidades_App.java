@@ -50,7 +50,7 @@ public class Utilidades_App {
     public static void crearFichero(String ruta, int numTransacciones) {
 
 
-        try (BufferedWriter bw = new BufferedWriter(new FileWriter(ruta, true))) {
+        try (BufferedWriter bw = new BufferedWriter(new FileWriter(ruta))) {
             for (int i = 0; i < numTransacciones; i++) {
 
                 String numCuenta = Utilidades_App.generarCuentaEmp();
@@ -73,19 +73,23 @@ public class Utilidades_App {
         File bloqueo = new File(carpeta, "transferencias.lock");
 
         try {
-            Files.createDirectories(carpeta.toPath());
-            bloqueo.createNewFile();
+            if (!carpeta.isDirectory() && !carpeta.mkdirs() && !carpeta.isDirectory()) {
+                throw new IOException("No se pudo crear la carpeta " + carpeta);
+            }
+
+            if (!bloqueo.createNewFile()) {
+                throw new IOException("Ya existe el bloqueo " + bloqueo);
+            }
         } catch (IOException e) {
-            throw new RuntimeException("Error al crear el bloqueo en " + bloqueo, e);
+            throw new UncheckedIOException("Error al crear el bloqueo " + bloqueo, e);
         }
     }
+
     public static void borrarFicheroBloqueo(String ruta) {
         File bloqueo = new File(ruta, "transferencias.lock");
 
-        try {
-            Files.deleteIfExists(bloqueo.toPath());
-        } catch (IOException e) {
-            throw new RuntimeException("Error al borrar el bloqueo: " + bloqueo, e);
+        if (bloqueo.exists() && !bloqueo.delete()) {
+            throw new IllegalStateException("No se pudo borrar el bloqueo " + bloqueo);
         }
     }
 
@@ -123,14 +127,18 @@ public class Utilidades_App {
 
 
             List<Future<?>> tareas = new ArrayList<>();
+            List<Trabajador> trabajadores = new ArrayList<>();
 
             for (int i = 0; i < numHilos; i++) {
-                // Enviamos un trabajador al grupo de hilos que creó el main.
-                Future<?> tarea = executorService.submit(new Trabajador(directorDeProcesamiento,rutaInternas,rutaExternas,rutaSinSaldo));
+                Trabajador trabajador = new Trabajador(
+                        directorDeProcesamiento, rutaInternas, rutaExternas, rutaSinSaldo
+                );
+
+                trabajadores.add(trabajador);
+                Future<?> tarea = executorService.submit(trabajador);
                 tareas.add(tarea);
             }
 
-           // Todos los trabajadores están enviados. Ahora esperamos a que terminen.
             for (Future<?> tarea : tareas) {
                 try {
                     tarea.get();
@@ -139,7 +147,7 @@ public class Utilidades_App {
                 }
             }
 
-
+            mostrarInforme(trabajadores);
 
         } catch (FileNotFoundException e) {
             throw new RuntimeException(e);
@@ -149,6 +157,38 @@ public class Utilidades_App {
             throw new RuntimeException(e);
         }
 
+    }
+
+    private static void mostrarInforme(List<Trabajador> trabajadores) {
+        int internas = 0;
+        int externas = 0;
+        int sinSaldo = 0;
+        BigDecimal procesado = BigDecimal.ZERO;
+        BigDecimal pagado = BigDecimal.ZERO;
+
+        for (int i = 0; i < trabajadores.size(); i++) {
+            Trabajador t = trabajadores.get(i);
+
+            System.out.printf(
+                    "Trabajador %d | Procesadas: %d | Importe procesado: %.2f | "
+                            + "Importe pagado: %.2f | Internas: %d | Externas: %d | Sin saldo: %d%n",
+                    i + 1, t.getNumInternas() + t.getNumExternas(),
+                    t.getImporteTotalProcesado(), t.getImporteTotalPagado(),
+                    t.getNumInternas(), t.getNumExternas(), t.getNumSinSaldo()
+            );
+
+            internas += t.getNumInternas();
+            externas += t.getNumExternas();
+            sinSaldo += t.getNumSinSaldo();
+            procesado = procesado.add(t.getImporteTotalProcesado());
+            pagado = pagado.add(t.getImporteTotalPagado());
+        }
+
+        System.out.printf(
+                "TOTAL | Procesadas: %d | Importe procesado: %.2f | Importe pagado: %.2f | "
+                        + "Internas: %d | Externas: %d | Sin saldo: %d%n",
+                internas + externas, procesado, pagado, internas, externas, sinSaldo
+        );
     }
 
 

@@ -12,12 +12,20 @@ import java.util.concurrent.ThreadLocalRandom;
 public class SubApProcFT {
     public static void main(String[] args) {
 
-        try (BufferedReader br = new BufferedReader(new InputStreamReader(System.in))) {
+        if (args.length != 4) {
+            System.err.println("Se necesitan 4 argumentos: ruta, nombre, cantidad e hilos.");
+            System.exit(1);
+        }
 
-            String ruta = br.readLine();
-            String nombre = br.readLine();
-            int numTransferencias = Integer.parseInt(br.readLine());
-            int numHilos = Integer.parseInt(br.readLine());
+        String ruta = args[0];
+        String nombre = args[1];
+        int numTransferencias = Integer.parseInt(args[2]);
+        int numHilos = Integer.parseInt(args[3]);
+
+        if (numTransferencias <= 0 || numHilos <= 0) {
+            System.err.println("La cantidad de transferencias y de hilos debe ser positiva.");
+            System.exit(1);
+        }
             BigDecimal saldoCuentaEmp = BigDecimal.valueOf(ThreadLocalRandom.current().nextInt(150000,270001),2).multiply(BigDecimal.valueOf(numTransferencias));
 
             File transferencias = new File(ruta, nombre);
@@ -26,6 +34,7 @@ public class SubApProcFT {
 
             try (ExecutorService executorService = Executors.newFixedThreadPool(numHilos)) {
 
+                System.out.println("PROCESADOR_LISTO");
 
             while (!Thread.currentThread().isInterrupted()) {
                 if (transferencias.isFile() && !bloqueo.exists()) {
@@ -49,19 +58,19 @@ public class SubApProcFT {
                         throw new IllegalStateException("No se pudo mover el fichero a " + destino);
                     }
 
+                    System.out.println("FIN_LOTE");
+
                 }
 
                 Thread.sleep(1000);
             }
 
-        }
-
-
-        } catch (IOException e) {
-            throw new RuntimeException(e);
         } catch (InterruptedException e) {
-            throw new RuntimeException(e);
-        }
+                throw new RuntimeException(e);
+
+            }
+
+
     }
 }
 

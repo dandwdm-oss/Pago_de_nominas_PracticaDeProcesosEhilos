@@ -5,14 +5,17 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.file.Path;
 import java.util.Random;
+import java.util.Scanner;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class Sub_AppGeneracionFT {
     public static void main(String[] args) {
 
-        int numeroTransacciones = Integer.parseInt(args[0]);
-        String nombre = args[1];
-        String ruta = args[2];
+        Scanner entrada = new Scanner(System.in);
+
+        int numTransferencias = Integer.parseInt(entrada.nextLine());
+        String nombre = entrada.nextLine();
+        String ruta = entrada.nextLine();
 
         String rutaCompleta = Path.of(ruta, nombre).toString();
         System.out.println("Ruta del fichero: " + rutaCompleta);
@@ -50,12 +53,14 @@ public class Sub_AppGeneracionFT {
             Utilidades_App.crearFicheroBloqueo(ruta);
 
 
-            Utilidades_App.crearFichero(rutaCompleta, numeroTransacciones);
+            Utilidades_App.crearFichero(rutaCompleta, numTransferencias);
+
+            Utilidades_App.borrarFicheroBloqueo(ruta);
 
 
             System.out.println("Fichero creado correctamente");
 
-            Utilidades_App.borrarFicheroBloqueo(ruta);
+
 
             System.exit(0);
 
